@@ -74,7 +74,15 @@ def write_og_from(src_x: Path, dest: Path) -> None:
     im2.crop((x0, y0, x0 + w, y0 + h)).save(dest, quality=88, optimize=True, progressive=True)
 
 
-def run_build(*, out: Path, target: str, canon: bool, portrait_film: str | None = None) -> None:
+def run_build(
+    *,
+    out: Path,
+    target: str,
+    canon: bool,
+    portrait_film: str | None = None,
+    raw: bool = False,
+    seed: int | None = None,
+) -> None:
     cmd = [
         sys.executable,
         str(ROOT / "pipeline/build_mosaic.py"),
@@ -85,7 +93,11 @@ def run_build(*, out: Path, target: str, canon: bool, portrait_film: str | None 
         target,
         "--out",
         str(out),
+        "--seed",
+        str(seed if seed is not None else (editions.raw_seed("live") if raw else editions.MATCHED_SEED)),
     ]
+    if raw:
+        cmd.extend(["--alpha", "0", "--alpha-ab", "0", "--beta", "0", "--contrast", "1"])
     if canon:
         cmd.append("--canon")
     if portrait_film:
@@ -198,18 +210,31 @@ def main() -> None:
         log(f"archiving current edition {prev!r}")
         editions.archive_current(prev)
 
-    # Rebuild live All mosaic only (Film Canon UI retired)
+    # Rebuild live Matched + Raw (Film Canon UI retired)
     if editions.CURRENT_ALL.exists():
         shutil.rmtree(editions.CURRENT_ALL)
+    if editions.CURRENT_RAW.exists():
+        shutil.rmtree(editions.CURRENT_RAW)
 
+    portrait_film = film["id"] if portrait_from_frames else None
     run_build(
         out=editions.CURRENT_ALL,
         target=target_all_item["id"],
         canon=False,
-        portrait_film=film["id"] if portrait_from_frames else None,
+        portrait_film=portrait_film,
+        raw=False,
+        seed=editions.MATCHED_SEED,
+    )
+    run_build(
+        out=editions.CURRENT_RAW,
+        target=target_all_item["id"],
+        canon=False,
+        portrait_film=portrait_film,
+        raw=True,
+        seed=editions.raw_seed(film["id"]),
     )
 
-    # X card from the All mosaic
+    # X card from the Matched mosaic
     write_og_from(editions.CURRENT_ALL / "claudia-mosaic-x.jpg", editions.PUBLIC / "og.jpg")
     write_og_from(editions.CURRENT_ALL / "claudia-mosaic-x.jpg", editions.CURRENT_ALL / "og.jpg")
 

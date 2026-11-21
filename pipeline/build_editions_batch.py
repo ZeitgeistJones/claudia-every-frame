@@ -46,7 +46,7 @@ def fetch_films() -> list[dict]:
     return films
 
 
-def run_build(*, out: Path, target: str) -> None:
+def run_build(*, out: Path, target: str, raw: bool = False, seed: int | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -60,7 +60,11 @@ def run_build(*, out: Path, target: str) -> None:
         target,
         "--out",
         str(out),
+        "--seed",
+        str(seed if seed is not None else (editions.MATCHED_SEED if not raw else editions.raw_seed("batch"))),
     ]
+    if raw:
+        cmd.extend(["--alpha", "0", "--alpha-ab", "0", "--beta", "0", "--contrast", "1"])
     log(" ".join(cmd))
     subprocess.check_call(cmd, cwd=str(ROOT))
 
@@ -69,7 +73,17 @@ def register_from_archive(film: dict, target_all: str, *, make_current: bool) ->
     edition_id = film["id"]
     arch = editions.ARCHIVES / edition_id
     all_counts = editions.read_counts(arch / "all")
+    raw_counts = editions.read_counts(arch / "raw")
     data = editions.load_editions()
+    paths = {"all": f"/archives/{edition_id}/all"}
+    counts = {
+        "allUnique": all_counts.get("unique"),
+        "allTiles": all_counts.get("tiles"),
+    }
+    if raw_counts:
+        paths["raw"] = f"/archives/{edition_id}/raw"
+        counts["rawUnique"] = raw_counts.get("unique")
+        counts["rawTiles"] = raw_counts.get("tiles")
     entry = {
         "id": edition_id,
         "filmId": film["id"],
@@ -79,11 +93,8 @@ def register_from_archive(film: dict, target_all: str, *, make_current: bool) ->
         "createdAt": __import__("datetime").date.today().isoformat(),
         "homage": f"Homage to {film.get('title') or film['id']} — portrait {target_all}.",
         "targets": {"all": target_all},
-        "paths": {"all": f"/archives/{edition_id}/all"},
-        "counts": {
-            "allUnique": all_counts.get("unique"),
-            "allTiles": all_counts.get("tiles"),
-        },
+        "paths": paths,
+        "counts": counts,
         "note": "Every photograph once · none reused.",
     }
     editions_list = [e for e in data.get("editions", []) if e.get("id") != edition_id]
@@ -105,6 +116,10 @@ def promote_to_live(film_id: str) -> None:
     if editions.CURRENT_ALL.exists():
         shutil.rmtree(editions.CURRENT_ALL)
     shutil.copytree(arch / "all", editions.CURRENT_ALL)
+    if editions.CURRENT_RAW.exists():
+        shutil.rmtree(editions.CURRENT_RAW)
+    if (arch / "raw").exists():
+        shutil.copytree(arch / "raw", editions.CURRENT_RAW)
     data = editions.load_editions()
     data["current"] = film_id
     editions.save_editions(data)
@@ -155,13 +170,16 @@ def main() -> None:
             continue
 
         tmp_all = WORK / fid / "all"
-        run_build(out=tmp_all, target=all_t["id"])
+        tmp_raw = WORK / fid / "raw"
+        run_build(out=tmp_all, target=all_t["id"], raw=False, seed=editions.MATCHED_SEED)
+        run_build(out=tmp_raw, target=all_t["id"], raw=True, seed=editions.raw_seed(fid))
 
         dest = editions.ARCHIVES / fid
         if dest.exists():
             shutil.rmtree(dest)
         dest.mkdir(parents=True)
         shutil.copytree(tmp_all, dest / "all")
+        shutil.copytree(tmp_raw, dest / "raw")
         (dest / "meta.json").write_text(
             json.dumps(
                 {"id": fid, "targets": {"all": all_t["id"]}, "title": film.get("title")},

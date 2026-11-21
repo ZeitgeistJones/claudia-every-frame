@@ -88,10 +88,12 @@ export interface Edition {
   homage?: string;
   /** Homage still id (All / her===true). Legacy `targets.canon` may still exist in JSON. */
   targets: { all: string; canon?: string };
-  paths: { all: string; canon?: string };
+  paths: { all: string; raw?: string; canon?: string };
   counts?: {
     allUnique?: number;
     allTiles?: number;
+    rawUnique?: number;
+    rawTiles?: number;
     canonUnique?: number;
     canonTiles?: number;
   };
@@ -104,10 +106,25 @@ export interface EditionsFile {
   editions: Edition[];
 }
 
-/** Live folder for the current edition (always rebuilt in place). */
+/** Live folders for the current edition (always rebuilt in place). */
 export const LIVE_PATH = "/mosaic";
+export const LIVE_RAW_PATH = "/mosaic-raw";
 
-export function editionBase(edition: Edition, currentId: string | null): string {
+export type MosaicViewMode = "matched" | "raw";
+
+export function editionHasRaw(edition: Edition | null | undefined): boolean {
+  return Boolean(edition?.paths?.raw);
+}
+
+export function editionBase(
+  edition: Edition,
+  currentId: string | null,
+  mode: MosaicViewMode = "matched",
+): string {
+  if (mode === "raw") {
+    if (edition.id === currentId) return LIVE_RAW_PATH;
+    return edition.paths.raw || edition.paths.all || LIVE_PATH;
+  }
   if (edition.id === currentId) return LIVE_PATH;
   return edition.paths.all || LIVE_PATH;
 }

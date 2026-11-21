@@ -13,11 +13,13 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import {
   HOUSE_RULES_LABEL,
   editionBase,
+  editionHasRaw,
   type Edition,
   type EditionsFile,
   type MosaicData,
   type MosaicReport,
   type MosaicSource,
+  type MosaicViewMode,
   formatBytes,
   galleryUrl,
   parseEditions,
@@ -65,13 +67,16 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
   const [photoLoaded, setPhotoLoaded] = useState(false);
   const [editions, setEditions] = useState<EditionsFile | null>(null);
   const [editionId, setEditionId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<MosaicViewMode>("matched");
 
   const activeEdition: Edition | null =
     editions?.editions.find((e) => e.id === editionId) ?? editions?.editions[0] ?? null;
+  const hasRaw = editionHasRaw(activeEdition);
+  const effectiveMode: MosaicViewMode = viewMode === "raw" && hasRaw ? "raw" : "matched";
   const base = activeEdition
-    ? editionBase(activeEdition, editions?.current ?? null)
+    ? editionBase(activeEdition, editions?.current ?? null, effectiveMode)
     : "/mosaic";
-  const tint = tintPercents(report?.params);
+  const tint = effectiveMode === "matched" ? tintPercents(report?.params) : null;
 
   // ---------- geometry helpers (image px <-> screen px)
 
@@ -348,7 +353,21 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
     hoverCellRef.current = -1;
     selectCellRef.current = -1;
     refreshBoxes();
+    const next = editions?.editions.find((e) => e.id === id) ?? null;
+    if (!editionHasRaw(next) && viewMode === "raw") setViewMode("matched");
     setEditionId(id);
+  };
+
+  const changeViewMode = (mode: MosaicViewMode) => {
+    if (mode === viewMode) return;
+    if (mode === "raw" && !hasRaw) return;
+    setStatus("loading");
+    setPicked(null);
+    setHovered(null);
+    hoverCellRef.current = -1;
+    selectCellRef.current = -1;
+    refreshBoxes();
+    setViewMode(mode);
   };
 
   const zoomIn = useCallback(() => {
@@ -417,6 +436,36 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
                   ))}
                 </select>
               </label>
+            )}
+            {hasRaw && (
+              <div
+                role="group"
+                aria-label="Mosaic view"
+                className="flex items-center rounded-full border border-white/12 bg-black/50 p-0.5 text-[11px] tracking-wide backdrop-blur"
+              >
+                <button
+                  type="button"
+                  onClick={() => changeViewMode("matched")}
+                  className={
+                    effectiveMode === "matched"
+                      ? "rounded-full bg-white/15 px-2.5 py-1 font-medium text-white"
+                      : "rounded-full px-2.5 py-1 text-white/55 hover:text-white/85"
+                  }
+                >
+                  Matched
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeViewMode("raw")}
+                  className={
+                    effectiveMode === "raw"
+                      ? "rounded-full bg-white/15 px-2.5 py-1 font-medium text-white"
+                      : "rounded-full px-2.5 py-1 text-white/55 hover:text-white/85"
+                  }
+                >
+                  Raw
+                </button>
+              </div>
             )}
             <a
               href={`${base}/claudia-mosaic-x.jpg`}
@@ -493,11 +542,15 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
               {activeEdition.homage}
             </p>
           )}
-          {tint && (
+          {effectiveMode === "raw" ? (
+            <p className="mt-1 max-w-xl text-[10.5px] leading-snug tracking-wide text-white/45">
+              Raw view · tiles are the original photographs · no color match or overlay · different layout from Matched
+            </p>
+          ) : tint ? (
             <p className="mt-1 max-w-xl text-[10.5px] leading-snug tracking-wide text-white/45">
               Each photo is pulled {tint.light}% toward the brightness of the portrait behind it, {tint.color}% toward its color, with {tint.overlay}% of that portrait laid on top.
             </p>
-          )}
+          ) : null}
           <p className="pointer-events-auto mt-1 text-[10.5px] tracking-wide text-white/45">
             Claudia by anabology · photographs from{" "}
             <a href="https://claudia.gallery/" target="_blank" rel="noreferrer" className="underline decoration-white/25 underline-offset-2 hover:text-white/80">

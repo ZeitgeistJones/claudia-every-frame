@@ -25,11 +25,14 @@
         "all": "fable-cut-17"
       },
       "paths": {
-        "all": "/archives/fable/all"
+        "all": "/archives/fable/all",
+        "raw": "/archives/fable/raw"
       },
       "counts": {
         "allUnique": 1620,
-        "allTiles": 1620
+        "allTiles": 1620,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -45,11 +48,14 @@
         "all": "ae-01-looks.l1-splash.3"
       },
       "paths": {
-        "all": "/archives/aero/all"
+        "all": "/archives/aero/all",
+        "raw": "/archives/aero/raw"
       },
       "counts": {
         "allUnique": 1620,
-        "allTiles": 1620
+        "allTiles": 1620,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused. Portrait chosen to feel fitting for the film \u2014 not necessarily a frame copy."
     },
@@ -65,11 +71,14 @@
         "all": "cake-06-sb5-a3x.an10c-x.4"
       },
       "paths": {
-        "all": "/archives/the-cake-is-not-a-lie/all"
+        "all": "/archives/the-cake-is-not-a-lie/all",
+        "raw": "/archives/the-cake-is-not-a-lie/raw"
       },
       "counts": {
         "allUnique": 1570,
-        "allTiles": 1575
+        "allTiles": 1575,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -85,11 +94,14 @@
         "all": "wp-03-dress.e-p22.1"
       },
       "paths": {
-        "all": "/archives/whitepill/all"
+        "all": "/archives/whitepill/all",
+        "raw": "/archives/whitepill/raw"
       },
       "counts": {
         "allUnique": 1444,
-        "allTiles": 1444
+        "allTiles": 1444,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -105,11 +117,14 @@
         "all": "sc-02-perf.R03.3"
       },
       "paths": {
-        "all": "/archives/dont-let-me-scroll/all"
+        "all": "/archives/dont-let-me-scroll/all",
+        "raw": "/archives/dont-let-me-scroll/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -125,11 +140,14 @@
         "all": "rh-02-plates.id-face.1"
       },
       "paths": {
-        "all": "/archives/downforce/all"
+        "all": "/archives/downforce/all",
+        "raw": "/archives/downforce/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -145,11 +163,14 @@
         "all": "am-14.s-headset-up-adult-b.1"
       },
       "paths": {
-        "all": "/archives/airplane-mode/all"
+        "all": "/archives/airplane-mode/all",
+        "raw": "/archives/airplane-mode/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -165,11 +186,14 @@
         "all": "xp-03-her.her-tile-window.3"
       },
       "paths": {
-        "all": "/archives/bliss/all"
+        "all": "/archives/bliss/all",
+        "raw": "/archives/bliss/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -185,11 +209,14 @@
         "all": "sp-04-end.chrome-ear.3"
       },
       "paths": {
-        "all": "/archives/clodyssey/all"
+        "all": "/archives/clodyssey/all",
+        "raw": "/archives/clodyssey/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     },
@@ -205,11 +232,14 @@
         "all": "ev-14-dist.dist-cu.3"
       },
       "paths": {
-        "all": "/archives/escape-velocity/all"
+        "all": "/archives/escape-velocity/all",
+        "raw": "/archives/escape-velocity/raw"
       },
       "counts": {
         "allUnique": 1378,
-        "allTiles": 1380
+        "allTiles": 1380,
+        "rawUnique": 1620,
+        "rawTiles": 1620
       },
       "note": "Every photograph once \u00b7 none reused."
     }

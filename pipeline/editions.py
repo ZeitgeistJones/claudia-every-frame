@@ -22,8 +22,18 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 EDITIONS_PATH = PUBLIC / "editions.json"
 CURRENT_ALL = PUBLIC / "mosaic"
+CURRENT_RAW = PUBLIC / "mosaic-raw"
 CURRENT_CANON = PUBLIC / "mosaic-canon"
 ARCHIVES = PUBLIC / "archives"
+
+# Matched mosaics keep seed 7. Raw uses a different seed so the layout differs.
+MATCHED_SEED = 7
+
+
+def raw_seed(edition_id: str) -> int:
+    """Stable seed for the Raw companion — never equals MATCHED_SEED."""
+    digest = hashlib.md5(f"raw:{edition_id}".encode()).hexdigest()
+    return 1000 + (int(digest[:8], 16) % 900_000)
 
 # Soft framing preference for a *tasteful* mosaic structure — not a CU arms race.
 # Extreme close-ups are fine; mid shots and cinematic wides that still read as
@@ -299,7 +309,7 @@ def pick_target_pair(items: list[dict], film_id: str) -> tuple[dict, dict]:
 
 
 def archive_current(edition_id: str) -> Path:
-    """Copy the live mosaic folder into public/archives/<edition_id>/all/."""
+    """Copy live Matched + Raw folders into public/archives/<edition_id>/."""
     dest = ARCHIVES / edition_id
     meta_path = dest / "meta.json"
     saved_meta = meta_path.read_text(encoding="utf-8") if meta_path.exists() else None
@@ -308,6 +318,8 @@ def archive_current(edition_id: str) -> Path:
     dest.mkdir(parents=True)
     if CURRENT_ALL.exists():
         shutil.copytree(CURRENT_ALL, dest / "all")
+    if CURRENT_RAW.exists():
+        shutil.copytree(CURRENT_RAW, dest / "raw")
     if saved_meta is not None:
         meta_path.write_text(saved_meta, encoding="utf-8")
     return dest
@@ -340,6 +352,7 @@ def upsert_edition(
     data = load_editions()
     edition_id = film["id"]
     all_counts = read_counts(CURRENT_ALL)
+    raw_counts = read_counts(CURRENT_RAW)
     title = film.get("title") or film["id"]
     if not homage:
         if target_from_film is True:
@@ -351,6 +364,17 @@ def upsert_edition(
             )
         else:
             homage = f"Edition for {title} — portrait {target_all}."
+    paths: dict[str, str] = {
+        "all": f"/archives/{edition_id}/all",
+    }
+    counts: dict[str, object] = {
+        "allUnique": all_counts.get("unique"),
+        "allTiles": all_counts.get("tiles"),
+    }
+    if raw_counts:
+        paths["raw"] = f"/archives/{edition_id}/raw"
+        counts["rawUnique"] = raw_counts.get("unique")
+        counts["rawTiles"] = raw_counts.get("tiles")
     entry = {
         "id": edition_id,
         "filmId": film["id"],
@@ -360,13 +384,8 @@ def upsert_edition(
         "createdAt": date.today().isoformat(),
         "homage": homage,
         "targets": {"all": target_all},
-        "paths": {
-            "all": f"/archives/{edition_id}/all",
-        },
-        "counts": {
-            "allUnique": all_counts.get("unique"),
-            "allTiles": all_counts.get("tiles"),
-        },
+        "paths": paths,
+        "counts": counts,
         "note": note or (
             "Every photograph once · none reused. "
             "Portrait chosen to feel fitting for the film — not necessarily a frame copy."
