@@ -1,8 +1,8 @@
 // The front door. Every edition is on the wall at once — nothing scrolls.
-// Each song's name is set in that film's voice. The tint is said once.
+// Each song's name is set in that film's voice. Matched/Raw flips every print.
 
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Suspense } from "react";
 import {
   Cinzel,
   Fraunces,
@@ -16,8 +16,15 @@ import {
 } from "next/font/google";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { GalleryWall, type GalleryCard } from "@/components/gallery-wall";
 import editionsFile from "@/public/editions.json";
-import { editionBase, tintPercents, type Edition, type MosaicReport } from "@/lib/mosaic";
+import {
+  editionBase,
+  editionHasRaw,
+  tintPercents,
+  type Edition,
+  type MosaicReport,
+} from "@/lib/mosaic";
 
 const display = Fraunces({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"] });
 const aeroFace = Josefin_Sans({ subsets: ["latin"], weight: ["300"] });
@@ -140,7 +147,7 @@ type Tint = { light: number; color: number; overlay: number };
 const data = editionsFile as EditionsJson;
 
 function tintFor(edition: Edition, current: string | null): Tint | null {
-  const base = editionBase(edition, current).replace(/^\//, "");
+  const base = editionBase(edition, current, "matched").replace(/^\//, "");
   try {
     const raw = JSON.parse(
       readFileSync(path.join(process.cwd(), "public", base, "report.json"), "utf8"),
@@ -172,7 +179,7 @@ export default function GalleryPage() {
   const narrow = wallShape(editions.length, 0.5);
   const tints = editions.map((edition) => tintFor(edition, current));
   const first = tints.find((tint) => tint);
-  const shared =
+  const sharedMatchedTint =
     first &&
     tints.every(
       (tint) =>
@@ -184,6 +191,29 @@ export default function GalleryPage() {
       ? first
       : null;
 
+  const cards: GalleryCard[] = editions.map((edition, index) => {
+    const voice = voices[edition.id] ?? { ...fallbackVoice, label: edition.label };
+    return {
+      id: edition.id,
+      label: voice.label || edition.label,
+      live: edition.id === current,
+      matchedSrc: `${editionBase(edition, current, "matched")}/claudia-mosaic-x.jpg`,
+      rawSrc: editionHasRaw(edition)
+        ? `${editionBase(edition, current, "raw")}/claudia-mosaic-x.jpg`
+        : null,
+      voice: {
+        fontClass: voice.fontClass,
+        name: voice.name,
+        edge: voice.edge,
+        glow: voice.glow,
+        soft: voice.soft,
+        flaps: voice.flaps,
+        words: voice.words,
+      },
+      matchedTint: sharedMatchedTint ? null : tints[index],
+    };
+  });
+
   return (
     <main className={`${display.className} fixed inset-0 flex flex-col overflow-hidden bg-[#070605] text-[#f4efe6]`}>
       <div
@@ -193,161 +223,15 @@ export default function GalleryPage() {
             "radial-gradient(ellipse 62% 48% at 50% 44%, rgba(217,119,87,0.13), transparent 70%), radial-gradient(ellipse 90% 70% at 50% 110%, rgba(0,0,0,0.5), transparent 46%), radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0,0,0,0.45), transparent 50%)",
         }}
       />
-
-      <header className="relative z-10 flex shrink-0 items-end justify-between px-5 pt-4 pb-1 sm:px-8 sm:pt-6">
-        <div>
-          <h1 className="text-[28px] leading-none font-medium italic tracking-tight text-[#f6f0e6] sm:text-[34px]">
-            <span className="mr-1.5 font-sans text-[0.62em] not-italic text-[#D97757]">✳</span>
-            Mosaic gallery
-          </h1>
-          <p className="mt-1 font-sans text-[11px] tracking-wide text-[#f4efe6]/48">
-            Every photograph of her, once.
-          </p>
-        </div>
-        <Link
-          href={current ? `/view/${current}` : "/"}
-          className="mb-1 font-sans text-[11px] tracking-[0.18em] text-[#f4efe6]/45 uppercase transition-colors duration-300 hover:text-[#E8A090]"
-        >
-          Enter
-        </Link>
-      </header>
-
-      <style>{`
-        .gallery-wall {
-          flex: 1;
-          height: 100%;
-          grid-template-columns: repeat(${narrow.cols}, minmax(0, 1fr));
-          grid-template-rows: repeat(${narrow.rows}, minmax(0, 1fr));
-        }
-        .gallery-card { height: 100%; justify-content: center; }
-        .flaps { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 6px; }
-        .flap-row { display: flex; gap: 2px; }
-        .flap {
-          position: relative;
-          display: grid;
-          place-items: center;
-          width: clamp(11px, 1.15vw, 16px);
-          height: clamp(15px, 1.55vw, 22px);
-          border-radius: 1px;
-          background: linear-gradient(#f7f4ee 0 50%, #e6e1d6 50% 100%);
-          color: #161411;
-          font-family: var(--font-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
-          font-weight: 700;
-          font-size: clamp(8px, 0.9vw, 11px);
-          line-height: 1;
-          box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 0 rgba(0,0,0,0.45);
-        }
-        .flap::after {
-          content: "";
-          position: absolute;
-          left: 0;
-          right: 0;
-          top: calc(50% - 0.5px);
-          height: 1px;
-          background: rgba(22, 20, 17, 0.28);
-        }
-        .gallery-print {
-          max-height: calc(100% - 2.5rem);
-          width: auto;
-          max-width: 100%;
-          box-shadow: 0 0 0 1px #140c09, 0 0 0 2px var(--edge), 0 18px 36px -14px rgba(0,0,0,0.85);
-          transition: box-shadow 0.5s ease;
-        }
-        .group:hover .gallery-print,
-        .gallery-print[data-live="true"] {
-          box-shadow: 0 0 0 1px #140c09, 0 0 0 2px var(--glow), 0 0 22px -4px var(--soft), 0 18px 36px -14px rgba(0,0,0,0.9);
-        }
-        @media (min-width: 900px) {
-          .gallery-wall {
-            flex: none;
-            height: auto;
-            grid-template-columns: repeat(${wide.cols}, minmax(0, 1fr));
-            grid-template-rows: repeat(${wide.rows}, auto);
-            align-items: end;
-          }
-          .gallery-card { height: auto; justify-content: flex-end; }
-          .gallery-print { max-height: none; width: 100%; height: auto; }
-        }
-      `}</style>
-
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-center">
-        <section className="gallery-wall grid min-h-0 w-full content-center gap-x-4 gap-y-4 px-5 sm:gap-x-7 sm:px-10">
-          {editions.map((edition, index) => {
-            const src = `${editionBase(edition, current)}/claudia-mosaic-x.jpg`;
-            const live = edition.id === current;
-            const tint = shared ? null : tints[index];
-            const voice = voices[edition.id] ?? { ...fallbackVoice, label: edition.label };
-            return (
-              <Link
-                key={edition.id}
-                href={`/view/${edition.id}`}
-                className="gallery-card group flex min-h-0 min-w-0 flex-col items-center"
-              >
-                <img
-                  src={src}
-                  alt=""
-                  data-live={live ? "true" : undefined}
-                  style={{ ["--edge" as string]: voice.edge, ["--glow" as string]: voice.glow, ["--soft" as string]: voice.soft }}
-                  className="gallery-print object-contain"
-                />
-                {voice.flaps ? (
-                  <span className="flaps" aria-label={voice.label}>
-                    {voice.flaps.map((word) => (
-                      <span className="flap-row" key={word}>
-                        {[...word].map((letter, letterIndex) => (
-                          <span className="flap" aria-hidden="true" key={`${word}-${letterIndex}`}>
-                            {letter}
-                          </span>
-                        ))}
-                      </span>
-                    ))}
-                  </span>
-                ) : voice.words ? (
-                  <p className={`${voice.fontClass} mt-2 max-w-full shrink-0 text-center leading-none whitespace-nowrap ${voice.name}`}>
-                    {voice.words.map((word, wordIndex) => (
-                      <span key={word.text} style={{ color: word.color }}>
-                        {wordIndex > 0 ? " " : ""}
-                        {word.text}
-                      </span>
-                    ))}
-                  </p>
-                ) : (
-                  <p
-                    style={{ color: voice.glow }}
-                    className={`${voice.fontClass} mt-2 max-w-full shrink-0 text-center leading-none whitespace-nowrap ${voice.name}`}
-                  >
-                    {voice.label}
-                  </p>
-                )}
-                {tint ? (
-                  <p className="mt-0.5 max-w-full shrink-0 text-center font-sans text-[8px] text-[#f4efe6]/40">
-                    {tint.light}% light · {tint.color}% color · {tint.overlay}% overlay
-                  </p>
-                ) : null}
-              </Link>
-            );
-          })}
-        </section>
-
-        <div className="shrink-0 px-6 pt-4 pb-4 text-center sm:pt-5">
-          <p className="font-sans text-[11px] leading-relaxed text-[#f4efe6]/36">
-            {shared
-              ? `Each photograph leans toward the portrait behind it — ${shared.light}% of its light, ${shared.color}% of its color, ${shared.overlay}% of the portrait laid on top.`
-              : "Each photograph leans toward the portrait behind it."}
-          </p>
-          <p className="mt-1 font-sans text-[11px] tracking-wide text-[#f4efe6]/45">
-            Claudia by anabology · photographs from{" "}
-            <a
-              href="https://claudia.gallery/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-[#f4efe6]/25 underline-offset-2 transition-colors hover:text-[#E8A090]"
-            >
-              claudia.gallery
-            </a>
-          </p>
-        </div>
-      </div>
+      <Suspense fallback={null}>
+        <GalleryWall
+          cards={cards}
+          currentId={current}
+          sharedMatchedTint={sharedMatchedTint}
+          narrow={narrow}
+          wide={wide}
+        />
+      </Suspense>
     </main>
   );
 }

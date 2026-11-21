@@ -44,7 +44,13 @@ const noopSubscribe = () => () => {};
 const fullscreenSupported = () => !!document.fullscreenEnabled;
 const serverFalse = () => false;
 
-export function MosaicExplorer({ initialEdition = null }: { initialEdition?: string | null }) {
+export function MosaicExplorer({
+  initialEdition = null,
+  initialMode = "matched",
+}: {
+  initialEdition?: string | null;
+  initialMode?: MosaicViewMode;
+}) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const osdHostRef = useRef<HTMLDivElement>(null);
   const hoverBoxRef = useRef<HTMLDivElement>(null);
@@ -67,7 +73,9 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
   const [photoLoaded, setPhotoLoaded] = useState(false);
   const [editions, setEditions] = useState<EditionsFile | null>(null);
   const [editionId, setEditionId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<MosaicViewMode>("matched");
+  const [viewMode, setViewMode] = useState<MosaicViewMode>(
+    initialMode === "raw" ? "raw" : "matched",
+  );
 
   const activeEdition: Edition | null =
     editions?.editions.find((e) => e.id === editionId) ?? editions?.editions[0] ?? null;
@@ -412,7 +420,7 @@ export function MosaicExplorer({ initialEdition = null }: { initialEdition?: str
               CLAUDIA <span className="text-[#D97757]">✳</span> EVERY FRAME
             </h1>
             <a
-              href="/"
+              href={effectiveMode === "raw" ? "/?mode=raw" : "/"}
               className="text-[11px] tracking-[0.06em] text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white"
             >
               Mosaic gallery
