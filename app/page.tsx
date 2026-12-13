@@ -209,7 +209,7 @@ export default function GalleryPage() {
   });
 
   return (
-    <main className={`${display.className} fixed inset-0 flex flex-col overflow-hidden bg-[#140e0b] text-[#f3e6d4]`}>
+    <main className={`${display.className} fixed inset-0 flex flex-col overflow-hidden bg-[#070605] text-[#f4efe6]`}>
       <Suspense fallback={null}>
         <GalleryWall
           cards={cards}
