@@ -1,0 +1,36 @@
+{
+  "id": "what-could-go-right",
+  "filmId": "what-could-go-right",
+  "filmTitle": "WHAT COULD GO RIGHT",
+  "label": "WHAT COULD GO RIGHT",
+  "released": "December 2026",
+  "createdAt": "2026-12-13",
+  "homage": "Edition for WHAT COULD GO RIGHT \u2014 portrait wcgr-23c-sweep.N6-auto.2 (from the film).",
+  "targets": {
+    "all": "wcgr-23c-sweep.N6-auto.2"
+  },
+  "paths": {
+    "all": "/archives/what-could-go-right/all",
+    "raw": "/archives/what-could-go-right/raw"
+  },
+  "counts": {
+    "allUnique": 2291,
+    "allTiles": 2295,
+    "rawUnique": 2291,
+    "rawTiles": 2295
+  },
+  "note": "Every photograph once \u00b7 none reused. Portrait chosen to feel fitting for the film \u2014 not necessarily a frame copy.",
+  "galleryFilms": [
+    "escape-velocity",
+    "clodyssey",
+    "bliss",
+    "airplane-mode",
+    "downforce",
+    "dont-let-me-scroll",
+    "whitepill",
+    "the-cake-is-not-a-lie",
+    "aero",
+    "fable",
+    "what-could-go-right"
+  ]
+}
