@@ -13,6 +13,7 @@ import {
   Lora,
   Oswald,
   Outfit,
+  Quicksand,
 } from "next/font/google";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -36,6 +37,7 @@ const downforceFace = Oswald({ subsets: ["latin"], weight: ["500"] });
 const airplaneFace = Outfit({ subsets: ["latin"], weight: ["300"] });
 const blissFace = Lora({ subsets: ["latin"], weight: ["500"], style: ["italic"] });
 const clodysseyFace = Cinzel({ subsets: ["latin"], weight: ["500"] });
+const wcgrFace = Quicksand({ subsets: ["latin"], weight: ["700"] });
 
 type Voice = {
   fontClass: string;
@@ -46,6 +48,7 @@ type Voice = {
   soft: string;
   flaps?: string[];
   words?: { text: string; color: string }[];
+  stack?: boolean;
 };
 
 function tone(edge: string, glow: string, soft: string): Pick<Voice, "edge" | "glow" | "soft"> {
@@ -125,10 +128,11 @@ const voices: Record<string, Voice> = {
     ...tone("#5c6a78", "#9aabba", "rgba(154,171,186,0.4)"),
   },
   "what-could-go-right": {
-    fontClass: display.className,
-    label: "WHAT COULD GO RIGHT",
-    name: "text-[11px] font-medium tracking-[0.04em] text-[#e07a3a] sm:text-[13px]",
-    ...tone("#c45a28", "#e07a3a", "rgba(224,122,58,0.5)"),
+    fontClass: wcgrFace.className,
+    label: "WHAT COULD\nGO RIGHT?",
+    stack: true,
+    name: "text-[12px] font-bold uppercase tracking-[-0.03em] text-[#f3ecd6] sm:text-[15px] [text-shadow:0_1px_0_#16130f,1px_0_0_#16130f,-1px_0_0_#16130f,0_-1px_0_#16130f]",
+    ...tone("#cfc6b0", "#f3ecd6", "rgba(243,236,214,0.4)"),
   },
 };
 
@@ -203,6 +207,7 @@ export default function GalleryPage() {
         soft: voice.soft,
         flaps: voice.flaps,
         words: voice.words,
+        stack: voice.stack,
       },
       matchedTint: sharedMatchedTint ? null : tints[index],
     };

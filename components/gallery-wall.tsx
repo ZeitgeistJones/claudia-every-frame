@@ -22,6 +22,7 @@ export type GalleryCard = {
     soft: string;
     flaps?: string[];
     words?: { text: string; color: string }[];
+    stack?: boolean;
   };
   matchedTint: { light: number; color: number; overlay: number } | null;
 };
@@ -251,7 +252,7 @@ export function GalleryWall({
                 ) : (
                   <p
                     style={{ color: voice.glow }}
-                    className={`${voice.fontClass} mt-2 max-w-full shrink-0 text-center leading-none whitespace-nowrap ${voice.name}`}
+                    className={`${voice.fontClass} mt-2 max-w-full shrink-0 text-center leading-[0.95] ${voice.stack ? "whitespace-pre" : "whitespace-nowrap"} ${voice.name}`}
                   >
                     {card.label}
                   </p>
