@@ -85,18 +85,30 @@ def _tokens(text: str) -> set[str]:
     return {w for w in words if len(w) >= 3 and w not in _STOP}
 
 
-def film_vibe(film: dict, items: list[dict]) -> dict:
-    """Mood signature: title/logline/world keywords + looks used in the film."""
+def film_vibe(
+    film: dict,
+    items: list[dict],
+    *,
+    cut_frames: list[dict] | None = None,
+) -> dict:
+    """Mood signature from the film page — not from unused production stills."""
     film_id = film.get("id") or ""
     blob = " ".join(
         str(film.get(k) or "")
-        for k in ("title", "subtitle", "logline", "world", "gallery_note")
+        for k in ("title", "subtitle", "logline", "world", "gallery_note", "markdown")
     )
     keywords = _tokens(blob)
     looks: set[str] = set()
     look_names: set[str] = set()
+    for frame in cut_frames or []:
+        keywords |= _tokens(str(frame.get("alt") or ""))
+        keywords |= _tokens(str(frame.get("look_name") or ""))
     for it in items:
         if it.get("film") != film_id or it.get("her") is not True:
+            continue
+        # Gallery photos tagged to a film are often BTS / unused drafts — only
+        # in-cut photographs (plate/cut) count as on-film signals.
+        if not (it.get("plate") or it.get("cut")):
             continue
         if it.get("look"):
             looks.add(str(it["look"]))
@@ -186,8 +198,8 @@ def score_fit(item: dict, vibe: dict) -> float:
     """How well this still belongs with the film's world / looks / language."""
     score = 0.0
     film_id = vibe.get("film_id") or ""
-    if item.get("film") == film_id:
-        score += 22.0  # nice when it is from the film — not mandatory
+    if item.get("film") == film_id and (item.get("plate") or item.get("cut")):
+        score += 22.0  # in the finished cut — not the same as a BTS gallery tag
     look = item.get("look") or ""
     if look and look in (vibe.get("looks") or set()):
         score += 48.0
@@ -241,6 +253,8 @@ def pick_target(
     allow_her_fallback: bool = True,
     film: dict | None = None,
     require_same_film: bool = False,
+    cut_frames: list[dict] | None = None,
+    exclude_film_bts: bool = True,
 ) -> dict:
     """
     Pick a creative, tasteful portrait that fits this film.
@@ -254,9 +268,20 @@ def pick_target(
     if not film_meta.get("id"):
         film_meta = {**film_meta, "id": film_id}
 
-    vibe = film_vibe(film_meta, items)
+    vibe = film_vibe(film_meta, items, cut_frames=cut_frames)
     used = recent_target_ids()
     pool = [it for it in items if it.get("her") is True]
+    if exclude_film_bts:
+        trimmed = [
+            it
+            for it in pool
+            if not (
+                it.get("film") == film_id
+                and not (it.get("plate") or it.get("cut"))
+            )
+        ]
+        if trimmed:
+            pool = trimmed
     if require_same_film or canon:
         local = [it for it in pool if it.get("film") == film_id]
         if canon:
@@ -282,12 +307,11 @@ def pick_target(
         if score_fitting(it, vibe, used=used) >= top_score - band
     ][:16]
 
-    # Prefer shortlist members that are from the film OR share a film look,
-    # when any exist inside the band — keeps editions feeling on-world without
-    # forcing a literal frame copy.
+    # Prefer in-cut gallery photos or shared looks from the film — never BTS batches.
     on_world = [
-        it for it in shortlist
-        if it.get("film") == film_id
+        it
+        for it in shortlist
+        if (it.get("plate") or it.get("cut"))
         or (it.get("look") and it.get("look") in (vibe.get("looks") or set()))
     ]
     if on_world:
@@ -295,7 +319,7 @@ def pick_target(
 
     pick = dict(_stable_pick(shortlist, salt=f"fit:{film_id}"))
     pick["_fit_score"] = score_fitting(pick, vibe, used=used)
-    pick["_fit_from_film"] = pick.get("film") == film_id
+    pick["_fit_from_film"] = bool(pick.get("plate") or pick.get("cut"))
     pick["_fit_look"] = pick.get("look")
     pick["_fit_shortlist"] = len(shortlist)
     return pick

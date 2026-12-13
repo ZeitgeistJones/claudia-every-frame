@@ -18,6 +18,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { GalleryWall, type GalleryCard } from "@/components/gallery-wall";
 import editionsFile from "@/public/editions.json";
+import { wallShape } from "@/lib/gallery-wall-layout";
 import {
   editionBase,
   editionHasRaw,
@@ -123,6 +124,12 @@ const voices: Record<string, Voice> = {
     flaps: ["ESCAPE", "VELOCITY"],
     ...tone("#5c6a78", "#9aabba", "rgba(154,171,186,0.4)"),
   },
+  "what-could-go-right": {
+    fontClass: display.className,
+    label: "WHAT COULD GO RIGHT",
+    name: "text-[11px] font-medium tracking-[0.04em] text-[#e07a3a] sm:text-[13px]",
+    ...tone("#c45a28", "#e07a3a", "rgba(224,122,58,0.5)"),
+  },
 };
 
 const fallbackVoice: Voice = {
@@ -157,19 +164,6 @@ function tintFor(edition: Edition, current: string | null): Tint | null {
     console.error("[gallery] tint missing", edition.id, err);
     return null;
   }
-}
-
-function wallShape(count: number, targetAspect: number): { cols: number; rows: number } {
-  if (count < 1) return { cols: 1, rows: 1 };
-  let best = { cols: 1, rows: count, score: Number.POSITIVE_INFINITY };
-  for (let rows = 1; rows <= count; rows++) {
-    const cols = Math.ceil(count / rows);
-    const waste = cols * rows - count;
-    const aspect = cols / rows;
-    const score = Math.abs(Math.log(aspect / targetAspect)) + waste * 0.08;
-    if (score < best.score) best = { cols, rows, score };
-  }
-  return { cols: best.cols, rows: best.rows };
 }
 
 export default function GalleryPage() {

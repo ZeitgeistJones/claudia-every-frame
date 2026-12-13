@@ -13,11 +13,11 @@
   },
   "full_resolution": "14400x9180",
   "full_file": "claudia-mosaic-full.jpg",
-  "full_bytes": 27834777,
+  "full_bytes": 27840127,
   "x_resolution": "2048x1306",
   "x_file": "claudia-mosaic-x.jpg",
-  "x_bytes": 2035242,
-  "target": "wcgr-23c-sweep.N6-auto.2",
+  "x_bytes": 2034435,
+  "target": "what-could-go-right-cut-22",
   "failures": {},
   "params": {
     "cols": 64,
@@ -27,7 +27,7 @@
     "gx": 8,
     "gy": 5,
     "size": "s",
-    "target": "wcgr-23c-sweep.N6-auto.2",
+    "target": "what-could-go-right-cut-22",
     "target_anchor": 0.4,
     "canon": false,
     "limit": 0,
@@ -46,8 +46,8 @@
     "no_dzi": false,
     "no_refresh": true,
     "film_stills": "",
-    "portrait_film": "",
+    "portrait_film": "what-could-go-right",
     "keep_grid": false
   },
-  "seconds": 181.4
+  "seconds": 132.1
 }

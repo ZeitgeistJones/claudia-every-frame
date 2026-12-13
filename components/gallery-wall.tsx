@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { wallCardGridColumn } from "@/lib/gallery-wall-layout";
 import type { MosaicViewMode } from "@/lib/mosaic";
 
 export type GalleryCard = {
@@ -149,20 +150,33 @@ export function GalleryWall({
         }
         @media (min-width: 900px) {
           .gallery-wall {
+            --wall-cols: ${wide.cols};
+            --wall-gap: 1.75rem;
             flex: none;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+            align-items: flex-end;
+            grid-template-columns: none;
+            grid-template-rows: none;
+            gap: 1rem var(--wall-gap);
             height: auto;
-            grid-template-columns: repeat(${wide.cols}, minmax(0, 1fr));
-            grid-template-rows: repeat(${wide.rows}, auto);
-            align-items: end;
           }
-          .gallery-card { height: auto; justify-content: flex-end; }
+          .gallery-card {
+            height: auto;
+            flex: 0 1 calc((100% - (var(--wall-cols) - 1) * var(--wall-gap)) / var(--wall-cols));
+            max-width: calc((100% - (var(--wall-cols) - 1) * var(--wall-gap)) / var(--wall-cols));
+            min-width: 0;
+            justify-content: flex-end;
+          }
           .gallery-print { max-height: none; width: 100%; height: auto; }
         }
       `}</style>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-center">
         <section className="gallery-wall grid min-h-0 w-full content-center gap-x-4 gap-y-4 px-5 sm:gap-x-7 sm:px-10">
-          {cards.map((card) => {
+          {cards.map((card, index) => {
             const src =
               effective === "raw" && card.rawSrc ? card.rawSrc : card.matchedSrc;
             const href =
@@ -172,10 +186,12 @@ export function GalleryWall({
             const tint =
               effective === "matched" && !sharedMatchedTint ? card.matchedTint : null;
             const voice = card.voice;
+            const narrowColumn = wallCardGridColumn(index, cards.length, narrow.cols);
             return (
               <Link
                 key={card.id}
                 href={href}
+                style={narrowColumn ? { gridColumn: narrowColumn } : undefined}
                 className="gallery-card group flex min-h-0 min-w-0 flex-col items-center"
               >
                 <img

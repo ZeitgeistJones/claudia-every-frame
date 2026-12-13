@@ -146,31 +146,44 @@ def main() -> None:
 
     log(f"edition film: {film['id']} ({film.get('title')})")
     items = fetch.fetch_index(refresh=True)
+    cut_frames = film_stills.items_for(film["id"])
     her_local = [
         it for it in items if it.get("film") == film["id"] and it.get("her") is True
     ]
-    # Tiles are always every Claudia photograph. A film with nothing in the
-    # photo index still gets a portrait from the cut frames on its page.
+    bts_only = bool(her_local) and not any(
+        it.get("plate") or it.get("cut") for it in her_local
+    )
+    if bts_only:
+        log(
+            "gallery photos for this film are production/BTS (none marked plate/cut); "
+            "portrait from the finished cut, not unused stills"
+        )
+    # Tiles are always every Claudia photograph. Portrait comes from the cut
+    # when the gallery only has unused drafts, or when there are no photos.
     portrait_from_frames = False
-    if her_local:
+    if her_local and not bts_only:
         if args.target_all:
             target_all_item = next((it for it in items if it["id"] == args.target_all), None)
             if not target_all_item:
                 raise SystemExit(f"--target-all {args.target_all} not in gallery")
         else:
             target_all_item = editions.pick_target(
-                items, film["id"], canon=False, film=film
+                items,
+                film["id"],
+                canon=False,
+                film=film,
+                cut_frames=cut_frames,
             )
     else:
-        frame_items = film_stills.items_for(film["id"])
+        frame_items = cut_frames
         if not frame_items:
             raise SystemExit(
                 f"{film['id']} has no gallery photographs and no cut frames on its page"
             )
         title = film.get("title") or film["id"]
         log(
-            f"no gallery photographs for this film; "
-            f"portrait from {len(frame_items)} cut frames, tiles from every song"
+            f"portrait from {len(frame_items)} frames of the finished cut; "
+            f"tiles from every Claudia photograph"
         )
         if args.target_all:
             target_all_item = next((it for it in frame_items if it["id"] == args.target_all), None)
