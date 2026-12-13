@@ -209,14 +209,7 @@ export default function GalleryPage() {
   });
 
   return (
-    <main className={`${display.className} fixed inset-0 flex flex-col overflow-hidden bg-[#070605] text-[#f4efe6]`}>
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 62% 48% at 50% 44%, rgba(217,119,87,0.13), transparent 70%), radial-gradient(ellipse 90% 70% at 50% 110%, rgba(0,0,0,0.5), transparent 46%), radial-gradient(ellipse 80% 40% at 50% -10%, rgba(0,0,0,0.45), transparent 50%)",
-        }}
-      />
+    <main className={`${display.className} fixed inset-0 flex flex-col overflow-hidden bg-[#140e0b] text-[#f3e6d4]`}>
       <Suspense fallback={null}>
         <GalleryWall
           cards={cards}

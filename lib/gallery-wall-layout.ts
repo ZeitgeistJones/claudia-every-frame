@@ -25,13 +25,14 @@ export function wallShape(count: number, targetAspect: number): WallShape {
     const lengths = rowLengths(count, cols);
     const imbalance = Math.max(...lengths) - Math.min(...lengths);
     const singleton = lengths.some((l) => l === 1) && count > 3 ? 1.25 : 0;
-    const cramTwoRows = rows <= 2 && count >= 9 ? 0.45 : 0;
+    // Landscape walls should stay short so 16:9 prints are not clipped.
+    const tall = targetAspect >= 1.4 ? Math.max(0, rows - 2) * 0.55 : 0;
     const score =
       Math.abs(Math.log(aspect / targetAspect)) +
       waste * 0.12 +
       imbalance * 0.4 +
       singleton +
-      cramTwoRows;
+      tall;
     if (score < best.score) best = { cols, rows, score };
   }
   return { cols: best.cols, rows: best.rows };
