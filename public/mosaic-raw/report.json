@@ -13,11 +13,11 @@
   },
   "full_resolution": "14400x9180",
   "full_file": "claudia-mosaic-full.jpg",
-  "full_bytes": 27840127,
+  "full_bytes": 27829210,
   "x_resolution": "2048x1306",
   "x_file": "claudia-mosaic-x.jpg",
-  "x_bytes": 2034435,
-  "target": "what-could-go-right-cut-22",
+  "x_bytes": 2030479,
+  "target": "white-lie-cut-07",
   "failures": {},
   "params": {
     "cols": 64,
@@ -27,7 +27,7 @@
     "gx": 8,
     "gy": 5,
     "size": "s",
-    "target": "what-could-go-right-cut-22",
+    "target": "white-lie-cut-07",
     "target_anchor": 0.4,
     "canon": false,
     "limit": 0,
@@ -42,12 +42,12 @@
     "quality": 86,
     "x_width": 2048,
     "out": "C:\\dev\\claudia-every-frame\\public\\mosaic-raw",
-    "seed": 351015,
+    "seed": 448569,
     "no_dzi": false,
     "no_refresh": true,
     "film_stills": "",
-    "portrait_film": "what-could-go-right",
+    "portrait_film": "white-lie",
     "keep_grid": false
   },
-  "seconds": 132.1
+  "seconds": 84.0
 }

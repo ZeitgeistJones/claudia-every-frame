@@ -1,5 +1,5 @@
 {
-  "current": "what-could-go-right",
+  "current": "white-lie",
   "knownFilms": [
     "aero",
     "airplane-mode",
@@ -11,9 +11,33 @@
     "fable",
     "the-cake-is-not-a-lie",
     "what-could-go-right",
+    "white-lie",
     "whitepill"
   ],
   "editions": [
+    {
+      "id": "white-lie",
+      "filmId": "white-lie",
+      "filmTitle": "WHITE LIE",
+      "label": "WHITE LIE",
+      "released": "December 2026",
+      "createdAt": "2026-12-26",
+      "homage": "Edition for WHITE LIE \u2014 portrait is the frame at 1:30. Every Claudia photograph, each once.",
+      "targets": {
+        "all": "white-lie-cut-07"
+      },
+      "paths": {
+        "all": "/archives/white-lie/all",
+        "raw": "/archives/white-lie/raw"
+      },
+      "counts": {
+        "allUnique": 2291,
+        "allTiles": 2295,
+        "rawUnique": 2291,
+        "rawTiles": 2295
+      },
+      "note": "Every photograph once \u00b7 none reused."
+    },
     {
       "id": "what-could-go-right",
       "filmId": "what-could-go-right",
