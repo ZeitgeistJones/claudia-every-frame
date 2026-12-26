@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { WhiteLieLights } from "@/components/white-lie-lights";
 import { wallCardGridColumn } from "@/lib/gallery-wall-layout";
 import type { MosaicViewMode } from "@/lib/mosaic";
 
@@ -23,6 +24,7 @@ export type GalleryCard = {
     flaps?: string[];
     words?: { text: string; color: string }[];
     stack?: boolean;
+    lights?: boolean;
   };
   matchedTint: { light: number; color: number; overlay: number } | null;
 };
@@ -151,7 +153,7 @@ export function GalleryWall({
           background: rgba(22, 20, 17, 0.28);
         }
         .gallery-print {
-          max-height: calc(100% - 2.4rem);
+          max-height: calc(100% - 3.4rem);
           width: auto;
           max-width: 100%;
           height: auto;
@@ -226,7 +228,12 @@ export function GalleryWall({
                   }}
                   className="gallery-print object-contain"
                 />
-                {voice.flaps ? (
+                {voice.lights ? (
+                  <>
+                    <span className="sr-only">{card.label}</span>
+                    <WhiteLieLights />
+                  </>
+                ) : voice.flaps ? (
                   <span className="flaps" aria-label={card.label}>
                     {voice.flaps.map((word) => (
                       <span className="flap-row" key={word}>

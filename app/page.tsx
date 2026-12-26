@@ -14,7 +14,6 @@ import {
   Oswald,
   Outfit,
   Quicksand,
-  Libre_Caslon_Text,
 } from "next/font/google";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -39,11 +38,6 @@ const airplaneFace = Outfit({ subsets: ["latin"], weight: ["300"] });
 const blissFace = Lora({ subsets: ["latin"], weight: ["500"], style: ["italic"] });
 const clodysseyFace = Cinzel({ subsets: ["latin"], weight: ["500"] });
 const wcgrFace = Quicksand({ subsets: ["latin"], weight: ["700"] });
-const whiteLieFace = Libre_Caslon_Text({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["italic"],
-});
 
 type Voice = {
   fontClass: string;
@@ -55,6 +49,7 @@ type Voice = {
   flaps?: string[];
   words?: { text: string; color: string }[];
   stack?: boolean;
+  lights?: boolean;
 };
 
 function tone(edge: string, glow: string, soft: string): Pick<Voice, "edge" | "glow" | "soft"> {
@@ -141,9 +136,10 @@ const voices: Record<string, Voice> = {
     ...tone("#cfc6b0", "#f3ecd6", "rgba(243,236,214,0.4)"),
   },
   "white-lie": {
-    fontClass: whiteLieFace.className,
-    label: "White Lie",
-    name: "text-[15px] italic tracking-[0.08em] text-[#ffe6cf] sm:text-[19px] [text-shadow:0_0_10px_rgba(255,230,207,0.55)]",
+    fontClass: display.className,
+    label: "WHITE LIE",
+    lights: true,
+    name: "",
     ...tone("#c9a27a", "#ffe6cf", "rgba(243,187,149,0.5)"),
   },
 };
@@ -220,6 +216,7 @@ export default function GalleryPage() {
         flaps: voice.flaps,
         words: voice.words,
         stack: voice.stack,
+        lights: voice.lights,
       },
       matchedTint: sharedMatchedTint ? null : tints[index],
     };
